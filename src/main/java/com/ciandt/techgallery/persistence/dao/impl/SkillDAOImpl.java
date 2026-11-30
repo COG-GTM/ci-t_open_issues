@@ -70,7 +70,9 @@ public class SkillDAOImpl extends GenericDAOImpl<Skill, Long> implements SkillDA
     final Objectify objectify = OfyService.ofy();
     final List<Ref<TechGalleryUser>> userRefs = new ArrayList<Ref<TechGalleryUser>>();
     for (final TechGalleryUser user : users) {
-      userRefs.add(Ref.create(user));
+      if (user != null) {
+        userRefs.add(Ref.create(user));
+      }
     }
     final List<Skill> skills = new ArrayList<Skill>();
     for (int i = 0; i < userRefs.size(); i += MAX_IN_FILTER_VALUES) {
