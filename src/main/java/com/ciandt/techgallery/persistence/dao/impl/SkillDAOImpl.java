@@ -9,6 +9,8 @@ import com.ciandt.techgallery.persistence.model.Skill;
 import com.ciandt.techgallery.persistence.model.TechGalleryUser;
 import com.ciandt.techgallery.persistence.model.Technology;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -23,6 +25,9 @@ public class SkillDAOImpl extends GenericDAOImpl<Skill, Long> implements SkillDA
    * Attributes --------------------------------------------
    */
   private static SkillDAOImpl instance;
+
+  /** Datastore limit on the values of one IN filter. */
+  private static final int MAX_IN_FILTER_VALUES = 30;
 
   /*
    * Constructors --------------------------------------------
@@ -59,10 +64,22 @@ public class SkillDAOImpl extends GenericDAOImpl<Skill, Long> implements SkillDA
   }
 
   @Override
-  public List<Skill> findAllActivesByTechnology(Technology technology) {
+  public List<Skill> findAllActivesByTechnologyAndUsers(Technology technology,
+      Collection<TechGalleryUser> users) {
     final Objectify objectify = OfyService.ofy();
-    return objectify.load().type(Skill.class).filter("technology", Ref.create(technology))
-        .filter(Skill.ACTIVE, Boolean.TRUE).list();
+    final List<Ref<TechGalleryUser>> userRefs = new ArrayList<Ref<TechGalleryUser>>();
+    for (final TechGalleryUser user : users) {
+      userRefs.add(Ref.create(user));
+    }
+    final List<Skill> skills = new ArrayList<Skill>();
+    for (int i = 0; i < userRefs.size(); i += MAX_IN_FILTER_VALUES) {
+      final List<Ref<TechGalleryUser>> chunk =
+          userRefs.subList(i, Math.min(i + MAX_IN_FILTER_VALUES, userRefs.size()));
+      skills.addAll(objectify.load().type(Skill.class).filter("technology", Ref.create(technology))
+          .filter(Skill.ACTIVE, Boolean.TRUE).filter(Skill.TECH_GALLERY_USER + " in", chunk)
+          .list());
+    }
+    return skills;
   }
 
 }

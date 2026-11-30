@@ -36,6 +36,7 @@ import com.ciandt.techgallery.service.profile.UserProfileService;
 import com.ciandt.techgallery.utils.i18n.I18n;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -384,7 +385,8 @@ public class EndorsementServiceImpl implements EndorsementService {
         throw new OAuthRequestException(i18n.t("Null user reference!"));
       }
       if (skillsByUser == null) {
-        skillsByUser = findActiveSkillsByUser(techService.getTechnologyById(techId, null));
+        skillsByUser = findActiveSkillsByUser(techService.getTechnologyById(techId, null),
+            mapUsersGrouped.keySet());
       }
       final Skill response = skillsByUser.get(Key.create(entry.getKey()));
       if (response != null) {
@@ -399,12 +401,14 @@ public class EndorsementServiceImpl implements EndorsementService {
   }
 
   /**
-   * Loads every active skill of the technology in one query, keeping the first skill per user in
-   * query order, as {@link SkillDAO#findByUserAndTechnology} does.
+   * Loads the users' active skills of the technology with IN queries instead of one query per
+   * user, keeping the first skill per user in key order, as
+   * {@link SkillDAO#findByUserAndTechnology} does.
    */
-  private Map<Key<TechGalleryUser>, Skill> findActiveSkillsByUser(Technology technology) {
+  private Map<Key<TechGalleryUser>, Skill> findActiveSkillsByUser(Technology technology,
+      Collection<TechGalleryUser> users) {
     final Map<Key<TechGalleryUser>, Skill> skillsByUser = new HashMap<Key<TechGalleryUser>, Skill>();
-    for (final Skill skill : skillDao.findAllActivesByTechnology(technology)) {
+    for (final Skill skill : skillDao.findAllActivesByTechnologyAndUsers(technology, users)) {
       final Ref<TechGalleryUser> skillUser = skill.getTechGalleryUser();
       if (skillUser != null && !skillsByUser.containsKey(skillUser.key())) {
         skillsByUser.put(skillUser.key(), skill);

@@ -4,6 +4,7 @@ import com.ciandt.techgallery.persistence.model.Skill;
 import com.ciandt.techgallery.persistence.model.TechGalleryUser;
 import com.ciandt.techgallery.persistence.model.Technology;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -16,6 +17,7 @@ public interface SkillDAO extends GenericDAO<Skill, Long> {
 
   Skill findByUserAndTechnology(TechGalleryUser user, Technology technology);
 
-  List<Skill> findAllActivesByTechnology(Technology technology);
+  List<Skill> findAllActivesByTechnologyAndUsers(Technology technology,
+      Collection<TechGalleryUser> users);
 
 }
