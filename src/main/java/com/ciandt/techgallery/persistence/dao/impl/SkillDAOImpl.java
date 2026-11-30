@@ -2,6 +2,7 @@ package com.ciandt.techgallery.persistence.dao.impl;
 
 import com.googlecode.objectify.Objectify;
 import com.googlecode.objectify.Ref;
+import com.googlecode.objectify.cmd.Query;
 
 import com.ciandt.techgallery.ofy.OfyService;
 import com.ciandt.techgallery.persistence.dao.SkillDAO;
@@ -75,9 +76,10 @@ public class SkillDAOImpl extends GenericDAOImpl<Skill, Long> implements SkillDA
     for (int i = 0; i < userRefs.size(); i += MAX_IN_FILTER_VALUES) {
       final List<Ref<TechGalleryUser>> chunk =
           userRefs.subList(i, Math.min(i + MAX_IN_FILTER_VALUES, userRefs.size()));
-      skills.addAll(objectify.load().type(Skill.class).filter("technology", Ref.create(technology))
-          .filter(Skill.ACTIVE, Boolean.TRUE).filter(Skill.TECH_GALLERY_USER + " in", chunk)
-          .list());
+      final Query<Skill> query = objectify.load().type(Skill.class)
+          .filter("technology", Ref.create(technology)).filter(Skill.ACTIVE, Boolean.TRUE);
+      skills.addAll(chunk.size() == 1 ? query.filter(Skill.TECH_GALLERY_USER, chunk.get(0)).list()
+          : query.filter(Skill.TECH_GALLERY_USER + " in", chunk).list());
     }
     return skills;
   }
