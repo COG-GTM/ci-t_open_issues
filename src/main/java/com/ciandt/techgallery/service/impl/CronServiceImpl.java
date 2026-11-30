@@ -34,7 +34,9 @@ import com.ciant.techgallery.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 @Transactional
@@ -90,6 +92,9 @@ public class CronServiceImpl implements CronService {
     try {
       List<TechGalleryUser> followers = techGalleryUserDao.findAllFollowers();
       if (followers != null && followers.size() > 0) {
+        Date lastCronJobExecDate = findLastExecutedCronJob(Constants.CRON_MAIL_ACTIVITY_JOB);
+        Map<String, TechnologyActivitiesEmailTemplateTO> activitiesByTechnology =
+            new HashMap<String, TechnologyActivitiesEmailTemplateTO>();
         for (TechGalleryUser follower : followers) {
           //Set user's timezone offset. To be used in converted dates.
           TimezoneManager.getInstance().setOffset(follower.getTimezoneOffset());
@@ -104,9 +109,15 @@ public class CronServiceImpl implements CronService {
               new ArrayList<TechnologyActivitiesEmailTemplateTO>();
 
           for (String id : follower.getFollowedTechnologyIds()) {
-            Technology technology = technologyDao.findById(id);
-            Date lastCronJobExecDate = findLastExecutedCronJob(Constants.CRON_MAIL_ACTIVITY_JOB);
-            findNewActivitiesInATechnology(techActivitiesToList, technology, lastCronJobExecDate);
+            if (!activitiesByTechnology.containsKey(id)) {
+              Technology technology = technologyDao.findById(id);
+              activitiesByTechnology.put(id,
+                  findNewActivitiesInATechnology(technology, lastCronJobExecDate));
+            }
+            TechnologyActivitiesEmailTemplateTO techActivitiesTo = activitiesByTechnology.get(id);
+            if (techActivitiesTo != null) {
+              techActivitiesToList.add(techActivitiesTo);
+            }
           }
           techGalleryActivitiesTo.setTechnologyActivitiesTo(techActivitiesToList);
 
@@ -131,9 +142,8 @@ public class CronServiceImpl implements CronService {
     cronJobsDao.add(cronJob);
   }
 
-  private void findNewActivitiesInATechnology(
-      List<TechnologyActivitiesEmailTemplateTO> techActivitiesToList, Technology technology,
-      Date lastCronJobExecDate) {
+  private TechnologyActivitiesEmailTemplateTO findNewActivitiesInATechnology(
+      Technology technology, Date lastCronJobExecDate) {
     // Find new Activities in a technology
     List<TechnologyRecommendation> dailyRecommendations =
         technologyRecommendationDao.findAllRecommendationsStartingFrom(technology,
@@ -152,11 +162,10 @@ public class CronServiceImpl implements CronService {
 
     if (dailyRecommendations != null || dailyComments != null) {
       // Create a TO to each technology
-      TechnologyActivitiesEmailTemplateTO techActivitiesTo =
-          technologyActivitiesService.createTechnologyActivitiesTo(technology,
-              dailyRecommendations, dailyComments);
-      techActivitiesToList.add(techActivitiesTo);
+      return technologyActivitiesService.createTechnologyActivitiesTo(technology,
+          dailyRecommendations, dailyComments);
     }
+    return null;
   }
 
   private Date findLastExecutedCronJob(String cronJob) {
