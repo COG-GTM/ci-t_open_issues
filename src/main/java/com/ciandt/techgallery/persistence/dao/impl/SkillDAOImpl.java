@@ -9,6 +9,8 @@ import com.ciandt.techgallery.persistence.model.Skill;
 import com.ciandt.techgallery.persistence.model.TechGalleryUser;
 import com.ciandt.techgallery.persistence.model.Technology;
 
+import java.util.List;
+
 /**
  * SkillDAOImpl methods implementation.
  *
@@ -54,6 +56,13 @@ public class SkillDAOImpl extends GenericDAOImpl<Skill, Long> implements SkillDA
             .now();
 
     return entity;
+  }
+
+  @Override
+  public List<Skill> findAllActivesByTechnology(Technology technology) {
+    final Objectify objectify = OfyService.ofy();
+    return objectify.load().type(Skill.class).filter("technology", Ref.create(technology))
+        .filter(Skill.ACTIVE, Boolean.TRUE).list();
   }
 
 }

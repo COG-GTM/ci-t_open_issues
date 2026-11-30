@@ -6,12 +6,15 @@ import com.google.api.server.spi.response.NotFoundException;
 import com.google.appengine.api.oauth.OAuthRequestException;
 import com.google.appengine.api.users.User;
 
+import com.googlecode.objectify.Key;
 import com.googlecode.objectify.Ref;
 
 import com.ciandt.techgallery.persistence.dao.EndorsementDAO;
+import com.ciandt.techgallery.persistence.dao.SkillDAO;
 import com.ciandt.techgallery.persistence.dao.TechGalleryUserDAO;
 import com.ciandt.techgallery.persistence.dao.TechnologyDAO;
 import com.ciandt.techgallery.persistence.dao.impl.EndorsementDAOImpl;
+import com.ciandt.techgallery.persistence.dao.impl.SkillDAOImpl;
 import com.ciandt.techgallery.persistence.dao.impl.TechGalleryUserDAOImpl;
 import com.ciandt.techgallery.persistence.dao.impl.TechnologyDAOImpl;
 import com.ciandt.techgallery.persistence.model.Endorsement;
@@ -65,6 +68,8 @@ public class EndorsementServiceImpl implements EndorsementService {
   TechGalleryUserDAO userDAO = TechGalleryUserDAOImpl.getInstance();
   /** endorsement dao. */
   EndorsementDAO endorsementDao = EndorsementDAOImpl.getInstance();
+  /** skill dao. */
+  SkillDAO skillDao = SkillDAOImpl.getInstance();
   /** skill service. */
   SkillService skillService = SkillServiceImpl.getInstance();
   /** Technology service. */
@@ -369,12 +374,19 @@ public class EndorsementServiceImpl implements EndorsementService {
     final List<EndorsementsGroupedByEndorsedTransient> groupedList =
         new ArrayList<EndorsementsGroupedByEndorsedTransient>();
 
+    Map<Key<TechGalleryUser>, Skill> skillsByUser = null;
     for (final Map.Entry<TechGalleryUser, List<TechGalleryUser>> entry : mapUsersGrouped
         .entrySet()) {
       final EndorsementsGroupedByEndorsedTransient grouped =
           new EndorsementsGroupedByEndorsedTransient();
       grouped.setEndorsed(entry.getKey());
-      final Skill response = skillService.getUserSkill(techId, entry.getKey());
+      if (entry.getKey() == null) {
+        throw new OAuthRequestException(i18n.t("Null user reference!"));
+      }
+      if (skillsByUser == null) {
+        skillsByUser = findActiveSkillsByUser(techService.getTechnologyById(techId, null));
+      }
+      final Skill response = skillsByUser.get(Key.create(entry.getKey()));
       if (response != null) {
         grouped.setEndorsedSkill(response.getValue());
       } else {
@@ -384,5 +396,20 @@ public class EndorsementServiceImpl implements EndorsementService {
       groupedList.add(grouped);
     }
     return groupedList;
+  }
+
+  /**
+   * Loads every active skill of the technology in one query, keeping the first skill per user in
+   * query order, as {@link SkillDAO#findByUserAndTechnology} does.
+   */
+  private Map<Key<TechGalleryUser>, Skill> findActiveSkillsByUser(Technology technology) {
+    final Map<Key<TechGalleryUser>, Skill> skillsByUser = new HashMap<Key<TechGalleryUser>, Skill>();
+    for (final Skill skill : skillDao.findAllActivesByTechnology(technology)) {
+      final Ref<TechGalleryUser> skillUser = skill.getTechGalleryUser();
+      if (skillUser != null && !skillsByUser.containsKey(skillUser.key())) {
+        skillsByUser.put(skillUser.key(), skill);
+      }
+    }
+    return skillsByUser;
   }
 }
