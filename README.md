@@ -18,9 +18,12 @@ A skeleton application for Google Cloud Endpoints in Java.
 - JDK 8 (verified with OpenJDK 8; the code targets Java 7 and the
   App Engine 1.9.27 SDK predates Java 9). Set `JAVA_HOME` to it.
 - Maven 3.x (verified with 3.8.7).
-- Node.js with `npx` (verified with Node 20), used only to fetch the web
-  client's Bower dependencies.
+- Node.js with `npx` (verified with Node 20) and Git on `PATH`, used only
+  to fetch the web client's Bower dependencies (Bower clones them with Git).
 - Free local ports 8080 (app) and 8000 (the dev server's Java debug agent).
+  On JDK 8 the debug agent listens on all network interfaces without
+  authentication, so only run the dev server on a trusted network or with
+  port 8000 firewalled.
 
 ## Setup Instructions
 
@@ -48,8 +51,10 @@ A skeleton application for Google Cloud Endpoints in Java.
 
    $ mvn appengine:devserver -Dskip.installnodenpm -Dskip.npm -Dskip.bower
 
-   and open [localhost:8080][5] to see the Tech Gallery technology list.
-   The local datastore starts empty. The REST API is served under
+   and open [localhost:8080][5] to see the Tech Gallery page. The
+   technology list only loads after a Google sign-in with a `ciandt.com`
+   account (checked in `src/main/webapp/js/jsUtils.js`); without one the
+   page shows only the header and filters. The local datastore starts empty. The REST API is served under
    `localhost:8080/_ah/api/rest/v1/` (for example
    `localhost:8080/_ah/api/rest/v1/technology`), and the local admin
    console is at `localhost:8080/_ah/admin`. The old
@@ -66,11 +71,13 @@ A skeleton application for Google Cloud Endpoints in Java.
 
 1. Deploy your application to Google App Engine with
 
-   $ mvn appengine:update
+   $ mvn appengine:update -Dskip.installnodenpm -Dskip.npm -Dskip.bower
 
    This needs the `application` value in
    `src/main/webapp/WEB-INF/appengine-web.xml` set to an App Engine app ID
-   you own, and Google credentials for it. It is not needed to run locally.
+   you own, Google credentials for it, and the Bower dependencies from
+   step 1 (the skip flags stop the build rerunning the failing legacy
+   `npm install`). It is not needed to run locally.
 
 [1]: https://developers.google.com/appengine
 [2]: http://java.com/en/
