@@ -51,12 +51,15 @@ A skeleton application for Google Cloud Endpoints in Java.
 
    $ mvn appengine:devserver -Dskip.installnodenpm -Dskip.npm -Dskip.bower
 
-   and open [localhost:8080][5] to see the Tech Gallery page. The
-   technology list only loads after a Google sign-in with a `ciandt.com`
-   account (checked in `src/main/webapp/js/jsUtils.js`); without one the
-   page shell loads but search, the filter/sort menus and the date links
-   do not work (the API client is never loaded, so they spin or stay
-   empty). The local datastore starts empty. The REST API is served under
+   and open [localhost:8080][5] to see the Tech Gallery page. Signed
+   out, the page shell loads but search, the filter/sort menus and the
+   date links do not work (they spin or stay empty). The technology list
+   is meant to load after a Google sign-in with a `ciandt.com` account
+   (checked in `src/main/webapp/js/jsUtils.js`), but that path is untested
+   and may no longer work: the sign-in requests retired Google+ scopes and
+   the browser API client relies on the retired Endpoints v1 discovery
+   service (`localhost:8080/_ah/api/discovery/v1/apis` returns 500).
+   The local datastore starts empty. The REST API is served under
    `localhost:8080/_ah/api/rest/v1/` (for example
    `localhost:8080/_ah/api/rest/v1/technology`), and the local admin
    console is at `localhost:8080/_ah/admin`. The old
@@ -79,7 +82,9 @@ A skeleton application for Google Cloud Endpoints in Java.
    `src/main/webapp/WEB-INF/appengine-web.xml` set to an App Engine app ID
    you own, Google credentials for it, and the Bower dependencies from
    step 1 (the skip flags stop the build rerunning the failing legacy
-   `npm install`). It is not needed to run locally.
+   `npm install`). It is not needed to run locally. This untested goal
+   uploads through Google's AppCfg tool, which Google has shut down, so it
+   is expected to fail; current App Engine deploys use the `gcloud` CLI.
 
 [1]: https://developers.google.com/appengine
 [2]: http://java.com/en/
