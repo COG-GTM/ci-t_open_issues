@@ -13,44 +13,68 @@ A skeleton application for Google Cloud Endpoints in Java.
 - [Google Cloud Endpoints][3]
 - [Google App Engine Maven plugin][4]
 
+## Prerequisites
+
+- JDK 8 (verified with OpenJDK 8; the code targets Java 7 and the
+  App Engine 1.9.27 SDK predates Java 9). Set `JAVA_HOME` to it.
+- Maven 3.x (verified with 3.8.7).
+- Node.js with `npx` (verified with Node 20), used only to fetch the web
+  client's Bower dependencies.
+- Free local ports 8080 (app) and 8000 (the dev server's Java debug agent).
+
 ## Setup Instructions
 
-1. Update the value of `application` in `appengine-web.xml` to the app
-   ID you have registered in the App Engine admin console and would
-   like to use to host your instance of this sample.
+1. Install the web client's dependencies into `src/main/webapp/lib/`:
 
-1. Add your API method to `src/main/java/${packageInPathFormat}/YourFirstAPI.java`.
+   $ (cd src/main/webapp && npx -y bower@1.8.14 install)
+
+   The Maven build's own `npm install` / `bower install` steps pin
+   Node 0.10.25 and npm 1.3.10, and that `npm install` fails, so skip them
+   when running Maven (see the next step).
 
 1. Optional step: These sub steps are not required but you need this
    if you want to have auth protected methods.
 
-    1. Update the values in `src/main/java/${packageInPathFormat}/Constants.java`
+    1. Update the values in
+       `src/main/java/com/ciandt/techgallery/Constants.java`
        to reflect the respective client IDs you have registered in the
-       [APIs Console][6]. 
+       [APIs Console][6].
 
     1. You also need to supply the web client ID you have registered
-       in the [APIs Console][4] to your client of choice (web, Android,
+       in the [APIs Console][6] to your client of choice (web, Android,
        iOS).
 
-1. Run the application with `mvn appengine:devserver`, and ensure it's
-   running by visiting your local server's api explorer's address (by
-   default [localhost:8080/_ah/api/explorer][5].)
+1. Run the application with
+
+   $ mvn appengine:devserver -Dskip.installnodenpm -Dskip.npm -Dskip.bower
+
+   and open [localhost:8080][5] to see the Tech Gallery technology list.
+   The local datastore starts empty. The REST API is served under
+   `localhost:8080/_ah/api/rest/v1/` (for example
+   `localhost:8080/_ah/api/rest/v1/technology`), and the local admin
+   console is at `localhost:8080/_ah/admin`. The old
+   `localhost:8080/_ah/api/explorer` page redirects to Google's retired
+   hosted API Explorer and no longer works.
 
 1. Get the client library with
 
-   $ mvnappengine:endpoints_get_client_lib
+   $ mvn appengine:endpoints_get_client_lib -Dskip.installnodenpm -Dskip.npm -Dskip.bower
 
-   It will generate a client library jar file under the
-   `target/endpoints-client-libs/<api-name>/target` directory of your
-   project, as well as install the artifact into your local maven
-   repository.
+   This goal calls a Google client-library generation service that has
+   been retired: it now prints `Error: 404 Not Found` and generates no
+   jar, even though Maven reports `BUILD SUCCESS`.
 
 1. Deploy your application to Google App Engine with
 
    $ mvn appengine:update
 
+   This needs the `application` value in
+   `src/main/webapp/WEB-INF/appengine-web.xml` set to an App Engine app ID
+   you own, and Google credentials for it. It is not needed to run locally.
+
 [1]: https://developers.google.com/appengine
 [2]: http://java.com/en/
 [3]: https://developers.google.com/appengine/docs/java/endpoints/
 [4]: https://developers.google.com/appengine/docs/java/tools/maven
-[5]: https://localhost:8080/_ah/api/explorer
+[5]: http://localhost:8080/
+[6]: https://console.cloud.google.com/apis/credentials
