@@ -17,7 +17,8 @@ A skeleton application for Google Cloud Endpoints in Java.
 
 - JDK 8 (verified with OpenJDK 8; the code targets Java 7 and the
   App Engine 1.9.27 SDK predates Java 9). Set `JAVA_HOME` to it.
-- Maven 3.1 or later (the App Engine plugin needs it; verified with 3.8.7).
+- Maven 3.1 to 3.9 (the App Engine plugin needs 3.1+, and Maven 4 does not
+  run on JDK 8; verified with 3.8.7).
 - Node.js with `npx` (verified with Node 20) and Git on `PATH`, used only
   to fetch the web client's Bower dependencies (Bower clones them with Git).
 - Free local ports 8080 (app) and 8000 (the dev server's Java debug agent).
@@ -27,7 +28,8 @@ A skeleton application for Google Cloud Endpoints in Java.
 
 ## Setup Instructions
 
-1. Install the web client's dependencies into `src/main/webapp/lib/`:
+1. As a non-root user (Bower refuses to run as root), install the web
+   client's dependencies into `src/main/webapp/lib/`:
 
    $ (cd src/main/webapp && npx -y bower@1.8.14 install)
 
@@ -38,14 +40,14 @@ A skeleton application for Google Cloud Endpoints in Java.
 1. Optional step: These sub steps are not required but you need this
    if you want to have auth protected methods.
 
-    1. Update the values in
+    1. Update `WEB_CLIENT_ID` in
        `src/main/java/com/ciandt/techgallery/Constants.java`
-       to reflect the respective client IDs you have registered in the
-       [APIs Console][6].
+       to the web client ID you have registered in the [APIs Console][6].
+       The API only accepts the web and API Explorer client IDs, so the
+       Android and iOS IDs there have no effect.
 
-    1. You also need to supply the web client ID you have registered
-       in the [APIs Console][6] to your client of choice (web, Android,
-       iOS).
+    1. Put the same web client ID in `clientId` in
+       `src/main/webapp/js/jsUtils.js`, which the web client signs in with.
 
 1. Run the application with
 
