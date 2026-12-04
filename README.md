@@ -15,10 +15,14 @@ A skeleton application for Google Cloud Endpoints in Java.
 
 ## Prerequisites
 
+These steps were verified on Linux (Ubuntu 24.04). On Windows the
+`pom.xml` compiler path `${JAVA_HOME}\bin\javac` may not resolve.
+
 - JDK 8 (verified with OpenJDK 8; the code targets Java 7 and the
   App Engine 1.9.27 SDK predates Java 9). Set `JAVA_HOME` to it.
-- Maven 3.1 to 3.9 (the App Engine plugin needs 3.1+, and Maven 4 does not
-  run on JDK 8; verified with 3.8.7).
+- Maven 3.2.3 to 3.9 (older Maven reaches Maven Central over plain HTTP,
+  which it now rejects, and Maven 4 does not run on JDK 8; verified with
+  3.8.7).
 - Node.js with `npx` (verified with Node 20) and Git on `PATH`, used only
   to fetch the web client's Bower dependencies (Bower clones them with Git).
 - Free local ports 8080 (app) and 8000 (the dev server's Java debug agent).
