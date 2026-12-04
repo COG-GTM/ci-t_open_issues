@@ -46,7 +46,8 @@ These steps were verified on Linux (Ubuntu 24.04). On Windows the
 
     1. Update `WEB_CLIENT_ID` in
        `src/main/java/com/ciandt/techgallery/Constants.java`
-       to the web client ID you have registered in the [APIs Console][6].
+       to the web client ID you have registered in the [APIs Console][6],
+       with `http://localhost:8080` added as an authorized JavaScript origin.
        The API only accepts the web and API Explorer client IDs, so the
        Android and iOS IDs there have no effect.
 
