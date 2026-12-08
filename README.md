@@ -38,12 +38,19 @@ A skeleton application for Google Cloud Endpoints in Java.
 
 1. Get the client library with
 
-   $ mvnappengine:endpoints_get_client_lib
+   $ mvn appengine:endpoints_get_client_lib
 
-   It will generate a client library jar file under the
-   `target/endpoints-client-libs/<api-name>/target` directory of your
-   project, as well as install the artifact into your local maven
-   repository.
+   The goal reads the compiled endpoint classes from `target/`. On a fresh
+   clone it prints `No Endpoints classes detected.` and does nothing, so
+   compile first with
+
+   $ mvn compile -Dskip.installnodenpm -Dskip.npm -Dskip.bower
+
+   (without the skip flags the build's legacy Node 0.10.25 `npm install`
+   fails). The goal then calls a Google client-library generation service
+   that has been retired: it prints `Error: 404 Not Found` and generates no
+   jar under `target/endpoints-client-libs/`, even though Maven reports
+   `BUILD SUCCESS`.
 
 1. Deploy your application to Google App Engine with
 
